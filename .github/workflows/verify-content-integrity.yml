@@ -71,6 +71,12 @@ jobs:
         run: |
           set -euo pipefail
 
+          # Forks / repos with issues disabled cannot host the tracker.
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_issues)" != "true" ]; then
+            echo "::warning::Issues are disabled on $GITHUB_REPOSITORY; skipping tracker issue update"
+            exit 0
+          fi
+
           gh label create integrity-failure \
             --color D93F0B \
             --description "Published catalog content fails signature verification (daily sweep)" \
